@@ -1,0 +1,30 @@
+# Inert sample specification used by the tests, never executed.
+openapi: 3.0.3
+info:
+  title: Demo
+  version: "1.0"
+servers:
+  - url: https://api.example.com/v1
+paths:
+  /users:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        "200":
+          description: ok
+    post:
+      responses:
+        "201":
+          description: created
+  /users/{id}:
+    parameters: [{name: id, in: path, required: true}]
+    get:
+      responses:
+        '200': {description: ok}
+        '404': {description: missing}
+components:
+  parameters:
+    Limit:
+      name: limit
+      in: query

@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added the `apidocs` CLI (`audit`, `scaffold`, `rules`) with rules SK054-R01 to R07, json and md output, the Lite skill and the PRO pack.
 - Initial project structure from the factory utility template.

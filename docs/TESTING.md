@@ -3,31 +3,24 @@
 ## Running
 
 ```sh
-go test -cover .          # tests with coverage summary
-go run ./scripts/check    # every gate, as CI and the factory run it
+go test ./...             # unit, end-to-end and example tests
+go test -cover .          # coverage summary for the library package
 ```
+
+## What is tested
+
+- Rule checks: every rule SK054-R01 to SK054-R07 has at least one positive fixture (finding reported) and one negative fixture (no finding) in unit tests.
+- End-to-end: tests build and run the `apidocs` binary against fixtures and check stdout, stderr and exit codes (0, 1, 2).
+- Determinism: tests check that two runs on the same input produce byte-identical output.
+- Lite skill: a test runs the POSIX scripts under `skill/api-docs-diataxis/scripts/` against fixtures and checks their output and exit codes.
+- Fixtures live under `testdata/` (for example `testdata/ok/` and `testdata/bad/`).
 
 ## Policy
 
-- Statement coverage of the library (every package except `scripts/`) must stay at or above 80 %;
-  the gate fails below it.
-- Tests live in package `apidocsdiataxis_test` and exercise the public API only. They assert every
-  observable effect: return values, returned errors (`errors.Is`) and their messages.
-- Prefer table-driven tests with `t.Run` subtests; document usage with runnable `Example`
-  functions, which `go test` verifies through their `// Output:` comments.
-- The race detector runs whenever cgo and a C compiler are available (always in Linux CI); the
-  gate prints why when it has to run without it.
-- Each bug fix starts with a failing test that reproduces it.
 - Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance on small
-  fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Start the file with `//go:build conformance`; `scripts/check` adds `-tags=conformance` only in CI
-  (unless `FABRICA_CI=1`). The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed
-  by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tagged tests skip cleanly when their tool is missing.
+- Fixture files that carry a build or tool configuration name (for example `go.mod`) are stored with a `.txt` suffix and restored in a temporary copy before the test runs.
+- Sample insecure or invalid content in fixtures is inert data and is never executed.
+- Each bug fix starts with a failing test that reproduces it.
 
 ## Layout
 

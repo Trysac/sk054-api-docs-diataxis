@@ -1,55 +1,61 @@
 # api-docs-diataxis
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/Trysac/sk054-api-docs-diataxis.svg)](https://pkg.go.dev/github.com/Trysac/sk054-api-docs-diataxis)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk054-api-docs-diataxis/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk054-api-docs-diataxis/actions/workflows/ci.yml)
-
-Structure API docs into Diataxis quadrants (tutorial, how-to, reference, explanation) and check that every example matches the OpenAPI spec or code. File-only, no network
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Structure API docs into Diataxis quadrants (tutorial, how-to, reference, explanation) and check that every curl example matches the OpenAPI spec. File-only: no network, no environment reads, and the analysed code is never executed. Licensed under MIT.
 
 ## Install
 
 ```sh
-go get github.com/Trysac/sk054-api-docs-diataxis
+go install github.com/Trysac/sk054-api-docs-diataxis/cmd/apidocs@latest
 ```
 
-Requires Go 1.23 or newer. No dependencies outside the standard library.
+From a checkout, use `go run ./cmd/apidocs ...` instead. The free Lite skill lives in `skill/api-docs-diataxis/` and runs without building anything (POSIX `sh`, `grep`, `sed`, `awk`).
 
 ## Usage
 
-```go
-package main
-
-import (
-	"errors"
-	"fmt"
-
-	"github.com/Trysac/sk054-api-docs-diataxis"
-)
-
-func main() {
-	// Normalize trims surrounding whitespace and lower-cases the text.
-	out, _ := apidocsdiataxis.Normalize("  Hello World ")
-	fmt.Println(out) // -> "hello world"
-
-	// Blank input is rejected explicitly instead of returning an empty string.
-	if _, err := apidocsdiataxis.Normalize("   "); errors.Is(err, apidocsdiataxis.ErrBlank) {
-		fmt.Println("rejected:", err)
-	}
-}
+```sh
+apidocs audit <docs-dir> --spec <openapi file> [--format json|md]
+apidocs scaffold <docs-dir>   # creates missing quadrant pages, never overwrites
+apidocs rules                 # lists the rule ids
 ```
 
-## Documentation
+Example run and its output:
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```sh
+$ go run ./cmd/apidocs audit testdata/ok/docs --spec testdata/ok/openapi.yaml --format md
+# API docs audit
 
-## License
+## Pages
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+| Path | Quadrant |
+| --- | --- |
+| explanation/authentication.md | explanation |
+| how-to/list-users.md | how-to |
+| reference/users.md | reference |
+| tutorial/getting-started.md | tutorial |
+
+## Findings
+
+No findings.
+```
+
+The JSON output has `pages[]` (`path`, `quadrant`), `broken_examples[]`, `gaps[]` and `findings[]`. Output is sorted and byte-identical across runs. The spec may be JSON or YAML. Anchors, aliases and merge keys are rejected with exit 2. Quadrant classification and rules R03 and R05 are heuristics based on headings, path names and text; see `docs/rules.md`.
+
+## Public API summary
+
+- Commands: `audit`, `scaffold`, `rules`. Flag: `--format json|md` (default md).
+- Rule ids: SK054-R01 page mixes quadrants; R02 no tutorial; R03 endpoint without reference; R04 example uses a path or parameter absent from the spec; R05 example without a response status; R06 no explanation page (authentication, limits); R07 broken internal link.
+- `scaffold` never overwrites existing files.
+- Limits: the spec and docs must stay under the size limit; exceeding it is a usage error (exit 2).
+- Details: `docs/usage.md` (commands, flags) and `docs/rules.md` (one section per rule).
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | no findings |
+| 1 | findings reported |
+| 2 | usage error, unreadable docs or spec, invalid spec, size limit exceeded |
+
+## Security
+
+See [docs/SECURITY.md](docs/SECURITY.md) for the threat model and the limits of the tool.

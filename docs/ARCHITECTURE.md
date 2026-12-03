@@ -2,29 +2,30 @@
 
 ## Purpose
 
-`github.com/Trysac/sk054-api-docs-diataxis` is a small, dependency-free Go library: Structure API docs into Diataxis quadrants (tutorial, how-to, reference, explanation) and check that every example matches the OpenAPI spec or code. File-only, no network
+`github.com/Trysac/sk054-api-docs-diataxis` is a Go module with the package `apidocsdiataxis` at the repository root and a command-line tool named `apidocs`. The tool structures API documentation into Diataxis quadrants (tutorial, how-to, reference, explanation) and checks that curl examples match an OpenAPI spec. It performs file reads only: no network, no environment reads, and no execution of the analysed code.
 
 ## Shape
 
 ```text
-caller code --> package apidocsdiataxis (repository root)
+cmd/apidocs, cmd/api-docs-diataxis  (thin entry points, both call Run)
                     |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- internal/ (optional private helpers)
+                    v
+package apidocsdiataxis (repository root)
+                    +-- spec reader: JSON or YAML OpenAPI, no anchors, aliases or merge keys
+                    +-- page classifier: quadrant from headings, path names and text
+                    +-- rule checks SK054-R01 .. R07
+                    +-- renderers: json and md, sorted output
 ```
 
-- **Public API**: every exported identifier of the root package. Unexported identifiers and
-  `internal/` packages may change without a major version.
-- **Errors**: invalid input returns an error; exported sentinel errors (such as `ErrBlank`) let
-  callers branch with `errors.Is`. The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an interface (`io.Reader` or a small
-  custom one) instead of opening resources, and record the choice in an ADR.
+- **Entry points**: `cmd/apidocs` and `cmd/api-docs-diataxis` are two thin `main` packages that pass their arguments to the same `Run` function.
+- **Public API**: the exported identifiers of the root package. Unexported identifiers and internal helpers may change without notice.
+- **Errors**: invalid input is reported through returned errors; the CLI maps usage errors, unreadable inputs, invalid specs and size-limit violations to exit code 2.
+- **Side effects**: the library reads files only. Output is written by the entry point.
 
-## Quality contract
+## Lite skill
 
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+`skill/api-docs-diataxis/` contains a skill that runs without building the CLI. Its POSIX `sh` and `awk` scripts cover rules R02, R06 and R07 and print findings in the same `file:line: RULE message` form.
 
 ## Decisions
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+Recorded decisions are kept in `docs/` alongside the other project records. Heuristic rules are documented in `docs/rules.md`.
