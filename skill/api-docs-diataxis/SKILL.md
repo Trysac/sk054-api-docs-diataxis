@@ -1,6 +1,8 @@
 ---
 name: api-docs-diataxis
 description: "Structure API docs into Diataxis quadrants (tutorial, how-to, reference, explanation) and check that every example matches the OpenAPI spec or code. File-only, no network. Use when documenting an API or reorganizing existing API docs."
+metadata:
+  version: "1.0.0"
 ---
 
 # api-docs-diataxis (Lite)
@@ -10,6 +12,14 @@ description: "Structure API docs into Diataxis quadrants (tutorial, how-to, refe
 - "Document this API." or "Reorganize my docs with Diataxis."
 - "Are my curl examples still valid?" or "A getting-started tutorial is missing."
 - The repository has an `openapi.yaml` file or a `docs/` folder.
+
+## When NOT to use
+
+- Detecting breaking changes between two API versions: use api-breaking-change-policy.
+- Designing tool definitions for agents: use mcp-tool-design.
+- Testing examples against a running server: the check compares examples with the spec or code offline and sends no requests.
+- APIs with neither an OpenAPI spec nor readable source: there is nothing to verify examples against.
+- Customer release notes: use release-notes-for-stakeholders.
 
 ## Agent flow
 
