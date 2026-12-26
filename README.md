@@ -10,6 +10,10 @@ go install github.com/Trysac/sk054-api-docs-diataxis/cmd/apidocs@latest
 
 From a checkout, use `go run ./cmd/apidocs ...` instead. The free Lite skill lives in `skill/api-docs-diataxis/` and runs without building anything (POSIX `sh`, `grep`, `sed`, `awk`).
 
+## Use it in an agent
+
+To use it in an agent, copy the folder `skill/api-docs-diataxis/` to where it looks for skills (Claude Code: `~/.claude/skills/`), start a new session and ask for the task ("Document this API.") or call `/api-docs-diataxis`.
+
 ## Usage
 
 ```sh
